@@ -1,0 +1,994 @@
+<!DOCTYPE html>
+<html lang="de">
+<head>
+  <meta charset="UTF-8">
+  <title>Geometrische Körper – Grundlagen</title>
+  <style>
+    :root {
+      font-family: system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif;
+      background: #f3f4f6;
+    }
+    body {
+      margin: 0;
+      min-height: 100vh;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+    }
+    .app {
+      background: #ffffff;
+      border-radius: 16px;
+      box-shadow: 0 10px 30px rgba(0,0,0,0.1);
+      padding: 2rem 2.5rem;
+      max-width: 800px;
+      width: 100%;
+      box-sizing: border-box;
+    }
+    h1 {
+      margin-top: 0;
+      text-align: center;
+      font-size: 1.7rem;
+    }
+    .subtitle {
+      text-align: center;
+      color: #4b5563;
+      margin-bottom: 1.2rem;
+      font-size: 0.95rem;
+    }
+    .center {
+      text-align: center;
+    }
+    .choice-grid {
+      display: grid;
+      grid-template-columns: repeat(3, minmax(0, 1fr));
+      gap: 0.6rem;
+      margin: 1rem 0 0.5rem;
+    }
+    .choice-btn {
+      padding: 0.8rem 0.6rem;
+      border-radius: 16px;
+      border: 2px solid #d1d5db;
+      background: #f9fafb;
+      font-size: 1rem;
+      font-weight: 600;
+      cursor: pointer;
+      transition: background 0.15s ease, transform 0.05s ease, border-color 0.15s ease, box-shadow 0.15s ease;
+    }
+    .choice-btn.selected {
+      background: #2563eb;
+      color: #ffffff;
+      border-color: #1d4ed8;
+      box-shadow: 0 5px 15px rgba(37,99,235,0.35);
+    }
+    .choice-btn:active {
+      transform: translateY(1px);
+    }
+    .selected-info {
+      font-size: 0.85rem;
+      color: #6b7280;
+      text-align: center;
+      min-height: 1.2rem;
+      margin-bottom: 0.5rem;
+    }
+    .primary-btn {
+      margin-top: 0.9rem;
+      width: 100%;
+      padding: 0.7rem 1rem;
+      font-size: 1.1rem;
+      border-radius: 999px;
+      border: none;
+      cursor: pointer;
+      background: #2563eb;
+      color: white;
+      font-weight: 600;
+      transition: transform 0.05s ease, box-shadow 0.05s ease, background 0.2s ease;
+    }
+    .primary-btn:hover {
+      background: #1d4ed8;
+    }
+    .primary-btn:active {
+      transform: translateY(1px);
+      box-shadow: 0 2px 6px rgba(0,0,0,0.2);
+    }
+    .primary-btn:disabled {
+      background: #9ca3af;
+      cursor: not-allowed;
+      box-shadow: none;
+    }
+    .secondary-btn {
+      margin-top: 0.4rem;
+      width: 100%;
+      padding: 0.6rem 1rem;
+      font-size: 1rem;
+      border-radius: 999px;
+      border: 1px solid #d1d5db;
+      cursor: pointer;
+      background: #f9fafb;
+      color: #111827;
+      font-weight: 500;
+      transition: transform 0.05s ease, box-shadow 0.05s ease, background 0.2s ease, border-color 0.2s ease;
+    }
+    .secondary-btn:hover {
+      background: #e5e7eb;
+      border-color: #9ca3af;
+    }
+    .secondary-btn:active {
+      transform: translateY(1px);
+      box-shadow: 0 2px 6px rgba(0,0,0,0.15);
+    }
+    .progress {
+      font-size: 0.9rem;
+      color: #6b7280;
+      margin-bottom: 0.5rem;
+      text-align: center;
+    }
+    .tag {
+      display: inline-block;
+      border-radius: 999px;
+      padding: 0.1rem 0.6rem;
+      font-size: 0.8rem;
+      background: #eff6ff;
+      color: #1d4ed8;
+      margin-top: 0.3rem;
+    }
+    .shape-wrapper {
+      display: flex;
+      justify-content: center;
+      margin-top: 0.8rem;
+    }
+    #shape-canvas {
+      background: #f9fafb;
+      border-radius: 12px;
+      box-shadow: inset 0 0 5px rgba(0,0,0,0.08);
+    }
+    .question-text {
+      margin-top: 0.8rem;
+      text-align: center;
+      font-size: 1.05rem;
+      font-weight: 500;
+      color: #111827;
+      min-height: 1.4rem;
+    }
+    .options-grid {
+      margin-top: 0.8rem;
+      display: grid;
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+      gap: 0.6rem;
+    }
+    .option-btn {
+      padding: 0.6rem 0.8rem;
+      border-radius: 16px;
+      border: 2px solid #d1d5db;
+      background: #f9fafb;
+      cursor: pointer;
+      transition: background 0.15s ease, transform 0.05s ease, border-color 0.15s ease, box-shadow 0.15s ease;
+      text-align: center;
+      font-size: 1rem;
+      font-weight: 500;
+    }
+    .option-btn:hover {
+      background: #e5e7eb;
+    }
+    .option-btn:active {
+      transform: translateY(1px);
+      box-shadow: 0 2px 6px rgba(0,0,0,0.15);
+    }
+    .input-row {
+      margin-top: 0.8rem;
+      display: flex;
+      justify-content: center;
+      gap: 0.6rem;
+      flex-wrap: wrap;
+      align-items: center;
+    }
+    .input-row input {
+      width: 80px;
+      padding: 0.45rem 0.4rem;
+      border-radius: 10px;
+      border: 1px solid #d1d5db;
+      font-size: 1rem;
+      text-align: center;
+    }
+    .input-label {
+      font-size: 0.9rem;
+      color: #374151;
+      font-weight: 500;
+    }
+    .check-btn {
+      padding: 0.45rem 0.9rem;
+      border-radius: 999px;
+      border: none;
+      background: #10b981;
+      color: white;
+      font-weight: 600;
+      cursor: pointer;
+      font-size: 0.95rem;
+      transition: background 0.15s ease, transform 0.05s ease, box-shadow 0.15s ease;
+    }
+    .check-btn:hover {
+      background: #059669;
+    }
+    .check-btn:active {
+      transform: translateY(1px);
+      box-shadow: 0 2px 6px rgba(0,0,0,0.15);
+    }
+    .answer-input {
+      margin-top: 0.8rem;
+      display: flex;
+      justify-content: center;
+      gap: 0.5rem;
+      flex-wrap: wrap;
+    }
+    .answer-input input {
+      padding: 0.45rem 0.6rem;
+      border-radius: 10px;
+      border: 1px solid #d1d5db;
+      font-size: 1rem;
+      min-width: 200px;
+    }
+
+    .feedback {
+      min-height: 1.4rem;
+      margin-top: 0.5rem;
+      font-weight: 500;
+      text-align: center;
+    }
+    .feedback.ok {
+      color: #15803d;
+    }
+    .feedback.error {
+      color: #b91c1c;
+    }
+    .stats {
+      margin-top: 1rem;
+      font-size: 0.95rem;
+      color: #374151;
+    }
+    .hidden {
+      display: none;
+    }
+  </style>
+</head>
+<body>
+<div class="app">
+  <h1>Geometrische Körper – Grundlagen</h1>
+  <div class="subtitle">
+    Sieh dir den Körper in der Zeichnung an und löse die Aufgabe.<br>
+    Übungsart wählen: Name wählen, Name schreiben oder Flächen–Kanten–Ecken bestimmen.
+  </div>
+
+  <!-- Start-Bereich -->
+  <div id="start-screen">
+    <div class="center">
+      <p><strong>Übungsart wählen:</strong></p>
+    </div>
+    <div class="choice-grid" id="mode-grid">
+      <button type="button" class="choice-btn mode-btn" data-mode="mc_name">
+        1. Körper benennen (MC)
+      </button>
+      <button type="button" class="choice-btn mode-btn" data-mode="type_name">
+        2. Körper benennen (selber schreiben)
+      </button>
+      <button type="button" class="choice-btn mode-btn" data-mode="fke">
+        3. Flächen – Kanten – Ecken
+      </button>
+    </div>
+    <div class="selected-info" id="selected-info"></div>
+    <button class="primary-btn" id="start-btn" disabled>Los!</button>
+  </div>
+
+  <!-- Quiz-Bereich -->
+  <div id="quiz-screen" class="hidden">
+    <div class="progress" id="progress-text"></div>
+    <div class="center">
+      <div class="tag" id="mode-label"></div>
+    </div>
+
+    <div class="shape-wrapper">
+      <canvas id="shape-canvas" width="320" height="220"></canvas>
+    </div>
+
+    <div class="question-text" id="question-text"></div>
+
+    <!-- MC-Optionen -->
+    <div id="options-container" class="options-grid hidden"></div>
+
+    <!-- Name selber schreiben -->
+    <div id="name-input-area" class="answer-input hidden">
+      <input type="text" id="name-input" placeholder="Name des Körpers eingeben (z.B. Würfel)" />
+      <button class="check-btn" id="check-name-btn">Antwort prüfen</button>
+    </div>
+
+    <!-- Flächen-Kanten-Ecken -->
+    <div id="fke-area" class="input-row hidden">
+      <span class="input-label">Flächen:</span>
+      <input type="number" id="input-f" min="0" />
+      <span class="input-label">Kanten:</span>
+      <input type="number" id="input-k" min="0" />
+      <span class="input-label">Ecken:</span>
+      <input type="number" id="input-e" min="0" />
+      <button class="check-btn" id="check-fke-btn">Antwort prüfen</button>
+    </div>
+
+    <div class="feedback" id="feedback"></div>
+    <div class="stats">
+      Richtig: <span id="stat-correct">0</span> / <span id="stat-total">20</span><br>
+      Falsche Versuche: <span id="stat-wrong">0</span>
+    </div>
+  </div>
+
+  <!-- Ergebnis -->
+  <div id="result-screen" class="hidden center">
+    <h2>Fertig! 🎉</h2>
+    <p id="result-summary"></p>
+    <p style="margin-top:0.8rem; font-size:0.9rem; color:#4b5563;">
+      Wenn du weiter üben möchtest, klicke auf <strong>„Weiter üben“</strong>.<br>
+      (Optional kannst du diese Seite auch in LearningView einbinden.)
+    </p>
+    <button class="secondary-btn" id="restart-btn">Weiter üben</button>
+  </div>
+</div>
+
+<script>
+  const TOTAL_QUESTIONS = 20;
+
+  const MODES = {
+    mc_name: 'Körper benennen (Multiple Choice)',
+    type_name: 'Körper benennen (Antwort schreiben)',
+    fke: 'Anzahl Flächen, Kanten und Ecken'
+  };
+
+  // Körper-Daten
+  const SOLIDS = [
+    {
+      id: 'wuerfel',
+      name: 'Würfel',
+      altNames: ['wuerfel'],
+      F: 6, K: 12, E: 8
+    },
+    {
+      id: 'quader',
+      name: 'Quader',
+      altNames: ['rechteckquader', 'rechteck-quader'],
+      F: 6, K: 12, E: 8
+    },
+    {
+      id: 'kugel',
+      name: 'Kugel',
+      altNames: [],
+      F: 1, K: 0, E: 0
+    },
+    {
+      id: 'zylinder',
+      name: 'Zylinder',
+      altNames: [],
+      F: 3, K: 2, E: 0
+    },
+    {
+      id: 'kegel',
+      name: 'Kegel',
+      altNames: [],
+      F: 2, K: 1, E: 1
+    },
+    {
+      id: 'dreiseitiges_prisma',
+      name: 'dreiseitiges Prisma',
+      altNames: ['dreiseitigesprisma', 'dreieckprisma', 'dreieckiges prisma'],
+      F: 5, K: 9, E: 6
+    },
+    {
+      id: 'tetraeder',
+      name: 'Tetraeder',
+      altNames: [],
+      F: 4, K: 6, E: 4
+    },
+    {
+      id: 'vierseitige_pyramide',
+      name: 'vierseitige Pyramide',
+      altNames: ['vierseitigepyramide', 'pyramide'],
+      F: 5, K: 8, E: 5
+    }
+  ];
+
+  let selectedMode = null;       // 'mc_name' | 'type_name' | 'fke'
+  let questionIndex = 0;
+  let correctAnswers = 0;
+  let wrongAnswers = 0;
+  let currentSolid = null;       // aktueller Körper (Objekt aus SOLIDS)
+
+  // DOM
+  const startScreen = document.getElementById('start-screen');
+  const quizScreen  = document.getElementById('quiz-screen');
+  const resultScreen = document.getElementById('result-screen');
+
+  const modeGrid = document.getElementById('mode-grid');
+  const modeButtons = modeGrid.querySelectorAll('.mode-btn');
+  const selectedInfo = document.getElementById('selected-info');
+  const startBtn = document.getElementById('start-btn');
+
+  const progressText = document.getElementById('progress-text');
+  const modeLabel = document.getElementById('mode-label');
+  const questionTextEl = document.getElementById('question-text');
+
+  const shapeCanvas = document.getElementById('shape-canvas');
+  const shapeCtx = shapeCanvas.getContext('2d');
+
+  const optionsContainer = document.getElementById('options-container');
+  const nameInputArea = document.getElementById('name-input-area');
+  const nameInput = document.getElementById('name-input');
+  const checkNameBtn = document.getElementById('check-name-btn');
+
+  const fkeArea = document.getElementById('fke-area');
+  const inputF = document.getElementById('input-f');
+  const inputK = document.getElementById('input-k');
+  const inputE = document.getElementById('input-e');
+  const checkFKEBtn = document.getElementById('check-fke-btn');
+
+  const feedback = document.getElementById('feedback');
+  const statCorrect = document.getElementById('stat-correct');
+  const statWrong = document.getElementById('stat-wrong');
+  const statTotal = document.getElementById('stat-total');
+
+  const resultSummary = document.getElementById('result-summary');
+  const restartBtn = document.getElementById('restart-btn');
+
+  // Mode-Auswahl
+  modeButtons.forEach(btn => {
+    btn.addEventListener('click', () => {
+      const mode = btn.getAttribute('data-mode');
+      selectedMode = (selectedMode === mode) ? null : mode;
+      modeButtons.forEach(b => {
+        b.classList.toggle('selected', b.getAttribute('data-mode') === selectedMode);
+      });
+      updateStartControls();
+    });
+  });
+
+  function updateStartControls() {
+    if (!selectedMode) {
+      selectedInfo.textContent = 'Bitte eine Übungsart auswählen.';
+      startBtn.disabled = true;
+      return;
+    }
+    selectedInfo.textContent = 'Ausgewählt: ' + MODES[selectedMode];
+    startBtn.disabled = false;
+  }
+
+  startBtn.addEventListener('click', startTraining);
+
+  restartBtn.addEventListener('click', () => {
+    quizScreen.classList.add('hidden');
+    resultScreen.classList.add('hidden');
+    startScreen.classList.remove('hidden');
+  });
+
+  function startTraining() {
+    if (!selectedMode) return;
+
+    questionIndex = 0;
+    correctAnswers = 0;
+    wrongAnswers = 0;
+
+    statCorrect.textContent = '0';
+    statWrong.textContent = '0';
+    statTotal.textContent = TOTAL_QUESTIONS.toString();
+    feedback.textContent = '';
+    feedback.className = 'feedback';
+
+    modeLabel.textContent = MODES[selectedMode];
+
+    startScreen.classList.add('hidden');
+    resultScreen.classList.add('hidden');
+    quizScreen.classList.remove('hidden');
+
+    newQuestion();
+  }
+
+  function newQuestion() {
+    feedback.textContent = '';
+    feedback.className = 'feedback';
+
+    // Bereichssichtbarkeit
+    optionsContainer.classList.add('hidden');
+    nameInputArea.classList.add('hidden');
+    fkeArea.classList.add('hidden');
+
+    // zufälligen Körper wählen
+    currentSolid = SOLIDS[randomInt(0, SOLIDS.length - 1)];
+
+    // Körper zeichnen
+    drawSolid(currentSolid.id);
+
+    progressText.textContent =
+      `Aufgabe ${questionIndex + 1} von ${TOTAL_QUESTIONS}`;
+
+    if (selectedMode === 'mc_name') {
+      questionTextEl.textContent = 'Wie heisst dieser Körper?';
+      setupMCNameQuestion();
+    } else if (selectedMode === 'type_name') {
+      questionTextEl.textContent = 'Wie heisst dieser Körper? Schreibe den Namen auf.';
+      setupTypeNameQuestion();
+    } else {
+      questionTextEl.textContent = 'Wie viele Flächen, Kanten und Ecken hat dieser Körper?';
+      setupFKEQuestion();
+    }
+  }
+
+  // --- Mode 1: Körper benennen (MC) ---
+  function setupMCNameQuestion() {
+    optionsContainer.classList.remove('hidden');
+    optionsContainer.innerHTML = '';
+
+    const correctName = currentSolid.name;
+    const options = [correctName];
+
+    // weitere 3 zufällige Körpernamen
+    while (options.length < 4) {
+      const s = SOLIDS[randomInt(0, SOLIDS.length - 1)];
+      if (options.includes(s.name)) continue;
+      options.push(s.name);
+    }
+
+    // mischen
+    for (let i = options.length - 1; i > 0; i--) {
+      const j = randomInt(0, i);
+      [options[i], options[j]] = [options[j], options[i]];
+    }
+
+    options.forEach(text => {
+      const btn = document.createElement('button');
+      btn.type = 'button';
+      btn.className = 'option-btn';
+      btn.textContent = text;
+      btn.addEventListener('click', () => {
+        const isCorrect = (text === correctName);
+        handleResult(
+          isCorrect,
+          isCorrect
+            ? 'Richtig! 👍'
+            : 'Leider falsch. Der Körper heisst: ' + correctName
+        );
+      });
+      optionsContainer.appendChild(btn);
+    });
+  }
+
+  // --- Mode 2: Körper benennen (selber schreiben) ---
+  function setupTypeNameQuestion() {
+    nameInputArea.classList.remove('hidden');
+    nameInput.value = '';
+    nameInput.focus();
+
+    checkNameBtn.onclick = () => {
+      const input = nameInput.value.trim().toLowerCase();
+      if (!input) {
+        feedback.textContent = 'Bitte einen Namen eingeben.';
+        feedback.className = 'feedback error';
+        return;
+      }
+      const normalized = input.replace(/\s+/g, ''); // Leerzeichen ignorieren
+      const correct = isCorrectName(normalized, currentSolid);
+      handleResult(
+        correct,
+        correct
+          ? 'Richtig! 👍'
+          : 'Leider falsch. Der Körper heisst: ' + currentSolid.name
+      );
+    };
+  }
+
+  function isCorrectName(inputNorm, solid) {
+    const mainNorm = solid.name.toLowerCase().replace(/\s+/g, '');
+    if (inputNorm === mainNorm) return true;
+    for (const alt of solid.altNames) {
+      if (inputNorm === alt.toLowerCase().replace(/\s+/g, '')) {
+        return true;
+      }
+    }
+    return false;
+  }
+
+  // --- Mode 3: Flächen – Kanten – Ecken ---
+  function setupFKEQuestion() {
+    fkeArea.classList.remove('hidden');
+    inputF.value = '';
+    inputK.value = '';
+    inputE.value = '';
+    inputF.focus();
+
+    checkFKEBtn.onclick = () => {
+      const f = Number(inputF.value.trim());
+      const k = Number(inputK.value.trim());
+      const e = Number(inputE.value.trim());
+      if (isNaN(f) || isNaN(k) || isNaN(e)) {
+        feedback.textContent = 'Bitte ganze Zahlen für Flächen, Kanten und Ecken eingeben.';
+        feedback.className = 'feedback error';
+        return;
+      }
+      const correct =
+        f === currentSolid.F &&
+        k === currentSolid.K &&
+        e === currentSolid.E;
+
+      handleResult(
+        correct,
+        correct
+          ? 'Richtig! 👍'
+          : `Leider falsch. Richtig ist: ${currentSolid.F} Flächen, ` +
+            `${currentSolid.K} Kanten, ${currentSolid.E} Ecken.`
+      );
+    };
+  }
+
+  // --- Ergebnis einer Aufgabe ---
+  function handleResult(isCorrect, message) {
+    if (isCorrect) {
+      correctAnswers++;
+      statCorrect.textContent = correctAnswers.toString();
+      feedback.textContent = message;
+      feedback.className = 'feedback ok';
+    } else {
+      wrongAnswers++;
+      statWrong.textContent = wrongAnswers.toString();
+      feedback.textContent = message;
+      feedback.className = 'feedback error';
+    }
+
+    questionIndex++;
+    if (questionIndex >= TOTAL_QUESTIONS) {
+      setTimeout(endTraining, 900);
+    } else {
+      setTimeout(newQuestion, 900);
+    }
+  }
+
+  function endTraining() {
+    quizScreen.classList.add('hidden');
+    resultScreen.classList.remove('hidden');
+
+    const quote = (correctAnswers / TOTAL_QUESTIONS * 100).toFixed(0);
+    const modeText = MODES[selectedMode];
+
+    resultSummary.innerHTML =
+      `Du hast <strong>${TOTAL_QUESTIONS}</strong> Aufgaben im Modus<br>` +
+      `<strong>${modeText}</strong> gelöst.<br>` +
+      `Davon waren <strong>${correctAnswers}</strong> richtig ` +
+      `(<strong>${quote}%</strong>).<br>` +
+      `Du hattest insgesamt <strong>${wrongAnswers}</strong> falsche Versuche.`;
+  }
+
+  // --- Zeichnen der Körper (stilisierte 3D-Ansicht) ---
+
+  function drawSolid(id) {
+    const ctx = shapeCtx;
+    const w = shapeCanvas.width;
+    const h = shapeCanvas.height;
+    ctx.clearRect(0, 0, w, h);
+
+    switch (id) {
+      case 'wuerfel':
+        drawCube(ctx, w, h);
+        break;
+      case 'quader':
+        drawCuboid(ctx, w, h);
+        break;
+      case 'kugel':
+        drawSphere(ctx, w, h);
+        break;
+      case 'zylinder':
+        drawCylinder(ctx, w, h);
+        break;
+      case 'kegel':
+        drawCone(ctx, w, h);
+        break;
+      case 'dreiseitiges_prisma':
+        drawTriangularPrism(ctx, w, h);
+        break;
+      case 'tetraeder':
+        drawTetrahedron(ctx, w, h);
+        break;
+      case 'vierseitige_pyramide':
+        drawSquarePyramid(ctx, w, h);
+        break;
+    }
+  }
+
+  function baseStyle(ctx) {
+    ctx.lineWidth = 2;
+    ctx.strokeStyle = '#111827';
+    ctx.fillStyle = '#bfdbfe';
+  }
+
+  function drawCube(ctx, w, h) {
+    ctx.save();
+    baseStyle(ctx);
+    const size = 80;
+    const x = w / 2 - size / 2;
+    const y = h / 2 - size / 2;
+    const offset = 25;
+
+    // hinteres Quadrat
+    ctx.beginPath();
+    ctx.rect(x + offset, y - offset, size, size);
+    ctx.fill();
+    ctx.stroke();
+
+    // vorderes Quadrat
+    ctx.beginPath();
+    ctx.rect(x, y, size, size);
+    ctx.fill();
+    ctx.stroke();
+
+    // Kanten verbinden
+    ctx.beginPath();
+    ctx.moveTo(x, y);
+    ctx.lineTo(x + offset, y - offset);
+    ctx.moveTo(x + size, y);
+    ctx.lineTo(x + size + offset, y - offset);
+    ctx.moveTo(x, y + size);
+    ctx.lineTo(x + offset, y + size - offset);
+    ctx.moveTo(x + size, y + size);
+    ctx.lineTo(x + size + offset, y + size - offset);
+    ctx.stroke();
+
+    ctx.restore();
+  }
+
+  function drawCuboid(ctx, w, h) {
+    ctx.save();
+    baseStyle(ctx);
+    const width = 100;
+    const height = 60;
+    const x = w / 2 - width / 2;
+    const y = h / 2 - height / 2;
+    const offset = 25;
+
+    ctx.beginPath();
+    ctx.rect(x + offset, y - offset, width, height);
+    ctx.fill();
+    ctx.stroke();
+
+    ctx.beginPath();
+    ctx.rect(x, y, width, height);
+    ctx.fill();
+    ctx.stroke();
+
+    ctx.beginPath();
+    ctx.moveTo(x, y);
+    ctx.lineTo(x + offset, y - offset);
+    ctx.moveTo(x + width, y);
+    ctx.lineTo(x + width + offset, y - offset);
+    ctx.moveTo(x, y + height);
+    ctx.lineTo(x + offset, y + height - offset);
+    ctx.moveTo(x + width, y + height);
+    ctx.lineTo(x + width + offset, y + height - offset);
+    ctx.stroke();
+
+    ctx.restore();
+  }
+
+  function drawSphere(ctx, w, h) {
+    ctx.save();
+    const radius = 60;
+    const cx = w / 2;
+    const cy = h / 2;
+
+    // Kugeloberfläche
+    const grad = ctx.createRadialGradient(cx - 20, cy - 20, 10, cx, cy, radius);
+    grad.addColorStop(0, '#e5f0ff');
+    grad.addColorStop(1, '#93c5fd');
+    ctx.fillStyle = grad;
+
+    ctx.beginPath();
+    ctx.arc(cx, cy, radius, 0, Math.PI * 2);
+    ctx.fill();
+    ctx.lineWidth = 2;
+    ctx.strokeStyle = '#111827';
+    ctx.stroke();
+
+    // Äquator
+    ctx.beginPath();
+    ctx.ellipse(cx, cy, radius, radius / 3, 0, 0, Math.PI * 2);
+    ctx.strokeStyle = '#1f2937';
+    ctx.lineWidth = 1.5;
+    ctx.stroke();
+
+    ctx.restore();
+  }
+
+  function drawCylinder(ctx, w, h) {
+    ctx.save();
+    const cx = w / 2;
+    const topY = h / 2 - 50;
+    const bottomY = h / 2 + 50;
+    const rx = 50;
+    const ry = 18;
+
+    baseStyle(ctx);
+
+    // Mantel
+    ctx.beginPath();
+    ctx.moveTo(cx - rx, topY);
+    ctx.lineTo(cx - rx, bottomY);
+    ctx.moveTo(cx + rx, topY);
+    ctx.lineTo(cx + rx, bottomY);
+    ctx.strokeStyle = '#111827';
+    ctx.stroke();
+
+    // Oberer Kreis
+    ctx.beginPath();
+    ctx.ellipse(cx, topY, rx, ry, 0, 0, Math.PI * 2);
+    ctx.fill();
+    ctx.stroke();
+
+    // Unterer Kreis (nur vorderer Teil)
+    ctx.beginPath();
+    ctx.ellipse(cx, bottomY, rx, ry, 0, 0, Math.PI);
+    ctx.fill();
+    ctx.stroke();
+
+    ctx.restore();
+  }
+
+  function drawCone(ctx, w, h) {
+    ctx.save();
+    const cx = w / 2;
+    const baseY = h / 2 + 50;
+    const tipY = h / 2 - 50;
+    const rx = 50;
+    const ry = 18;
+
+    baseStyle(ctx);
+
+    // Mantel
+    ctx.beginPath();
+    ctx.moveTo(cx, tipY);
+    ctx.lineTo(cx - rx, baseY);
+    ctx.lineTo(cx + rx, baseY);
+    ctx.closePath();
+    ctx.fill();
+    ctx.stroke();
+
+    // Grundkreis
+    ctx.beginPath();
+    ctx.ellipse(cx, baseY, rx, ry, 0, 0, Math.PI * 2);
+    ctx.strokeStyle = '#111827';
+    ctx.stroke();
+
+    ctx.restore();
+  }
+
+  function drawTriangularPrism(ctx, w, h) {
+    ctx.save();
+    baseStyle(ctx);
+    const cx = w / 2;
+    const cy = h / 2;
+    const width = 100;
+    const height = 70;
+    const depth = 40;
+
+    // vorderes Dreieck
+    const A = { x: cx - width / 2, y: cy + height / 2 };
+    const B = { x: cx + width / 2, y: cy + height / 2 };
+    const C = { x: cx, y: cy - height / 2 };
+
+    // hinteres Dreieck
+    const A2 = { x: A.x + depth, y: A.y - depth };
+    const B2 = { x: B.x + depth, y: B.y - depth };
+    const C2 = { x: C.x + depth, y: C.y - depth };
+
+    ctx.beginPath();
+    ctx.moveTo(A2.x, A2.y);
+    ctx.lineTo(B2.x, B2.y);
+    ctx.lineTo(C2.x, C2.y);
+    ctx.closePath();
+    ctx.fill();
+    ctx.stroke();
+
+    ctx.beginPath();
+    ctx.moveTo(A.x, A.y);
+    ctx.lineTo(B.x, B.y);
+    ctx.lineTo(C.x, C.y);
+    ctx.closePath();
+    ctx.fill();
+    ctx.stroke();
+
+    ctx.beginPath();
+    ctx.moveTo(A.x, A.y);
+    ctx.lineTo(A2.x, A2.y);
+    ctx.moveTo(B.x, B.y);
+    ctx.lineTo(B2.x, B2.y);
+    ctx.moveTo(C.x, C.y);
+    ctx.lineTo(C2.x, C2.y);
+    ctx.stroke();
+
+    ctx.restore();
+  }
+
+  function drawTetrahedron(ctx, w, h) {
+    ctx.save();
+    baseStyle(ctx);
+    const cx = w / 2;
+    const cy = h / 2 + 20;
+    const size = 90;
+
+    const A = { x: cx, y: cy - size / 1.5 };
+    const B = { x: cx - size / 2, y: cy + size / 3 };
+    const C = { x: cx + size / 2, y: cy + size / 3 };
+    const D = { x: cx + 20, y: cy - size / 6 };
+
+    // Vorderfläche
+    ctx.beginPath();
+    ctx.moveTo(A.x, A.y);
+    ctx.lineTo(B.x, B.y);
+    ctx.lineTo(C.x, C.y);
+    ctx.closePath();
+    ctx.fill();
+    ctx.stroke();
+
+    // weitere Kanten
+    ctx.beginPath();
+    ctx.moveTo(A.x, A.y);
+    ctx.lineTo(D.x, D.y);
+    ctx.moveTo(B.x, B.y);
+    ctx.lineTo(D.x, D.y);
+    ctx.moveTo(C.x, C.y);
+    ctx.lineTo(D.x, D.y);
+    ctx.stroke();
+
+    ctx.restore();
+  }
+
+  function drawSquarePyramid(ctx, w, h) {
+    ctx.save();
+    baseStyle(ctx);
+    const cx = w / 2;
+    const cy = h / 2 + 30;
+    const size = 90;
+    const half = size / 2;
+
+    const A = { x: cx - half, y: cy + half / 2 };
+    const B = { x: cx + half, y: cy + half / 2 };
+    const C = { x: cx + half + 20, y: cy - half / 2 };
+    const D = { x: cx - half + 20, y: cy - half / 2 };
+    const S = { x: cx + 10, y: cy - size / 1.2 };
+
+    ctx.beginPath();
+    ctx.moveTo(A.x, A.y);
+    ctx.lineTo(B.x, B.y);
+    ctx.lineTo(C.x, C.y);
+    ctx.lineTo(D.x, D.y);
+    ctx.closePath();
+    ctx.fill();
+    ctx.stroke();
+
+    ctx.beginPath();
+    ctx.moveTo(S.x, S.y);
+    ctx.lineTo(A.x, A.y);
+    ctx.moveTo(S.x, S.y);
+    ctx.lineTo(B.x, B.y);
+    ctx.moveTo(S.x, S.y);
+    ctx.lineTo(C.x, C.y);
+    ctx.moveTo(S.x, S.y);
+    ctx.lineTo(D.x, D.y);
+    ctx.stroke();
+
+    ctx.restore();
+  }
+
+  // --- Hilfsfunktionen ---
+
+  function randomInt(min, max) {
+    return Math.floor(Math.random() * (max - min + 1)) + min;
+  }
+
+  // Initial
+  (function init() {
+    statTotal.textContent = TOTAL_QUESTIONS.toString();
+    updateStartControls();
+    // kleine Demo-Zeichnung (Würfel)
+    drawSolid('wuerfel');
+  })();
+</script>
+</body>
+</html>
