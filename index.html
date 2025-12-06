@@ -390,11 +390,11 @@
     }
   ];
 
-  let selectedMode = null;       // 'mc_name' | 'type_name' | 'fke'
+  let selectedMode = null;
   let questionIndex = 0;
   let correctAnswers = 0;
   let wrongAnswers = 0;
-  let currentSolid = null;       // aktueller Körper (Objekt aus SOLIDS)
+  let currentSolid = null;
 
   // DOM
   const startScreen = document.getElementById('start-screen');
@@ -488,15 +488,11 @@
     feedback.textContent = '';
     feedback.className = 'feedback';
 
-    // Bereichssichtbarkeit
     optionsContainer.classList.add('hidden');
     nameInputArea.classList.add('hidden');
     fkeArea.classList.add('hidden');
 
-    // zufälligen Körper wählen
     currentSolid = SOLIDS[randomInt(0, SOLIDS.length - 1)];
-
-    // Körper zeichnen
     drawSolid(currentSolid.id);
 
     progressText.textContent =
@@ -522,14 +518,12 @@
     const correctName = currentSolid.name;
     const options = [correctName];
 
-    // weitere 3 zufällige Körpernamen
     while (options.length < 4) {
       const s = SOLIDS[randomInt(0, SOLIDS.length - 1)];
       if (options.includes(s.name)) continue;
       options.push(s.name);
     }
 
-    // mischen
     for (let i = options.length - 1; i > 0; i--) {
       const j = randomInt(0, i);
       [options[i], options[j]] = [options[j], options[i]];
@@ -566,7 +560,7 @@
         feedback.className = 'feedback error';
         return;
       }
-      const normalized = input.replace(/\s+/g, ''); // Leerzeichen ignorieren
+      const normalized = input.replace(/\s+/g, '');
       const correct = isCorrectName(normalized, currentSolid);
       handleResult(
         correct,
@@ -657,7 +651,10 @@
       `Du hattest insgesamt <strong>${wrongAnswers}</strong> falsche Versuche.`;
   }
 
-  // --- Zeichnen der Körper (stilisierte 3D-Ansicht) ---
+  // --- Zeichnen der Körper (Flächen zuerst, Kanten zuletzt) ---
+
+  const FILL_COLOR = '#cfe3ff';
+  const STROKE_COLOR = '#111827';
 
   function drawSolid(id) {
     const ctx = shapeCtx;
@@ -693,42 +690,68 @@
     }
   }
 
-  function baseStyle(ctx) {
-    ctx.lineWidth = 2;
-    ctx.strokeStyle = '#111827';
-    ctx.fillStyle = '#bfdbfe';
-  }
-
   function drawCube(ctx, w, h) {
     ctx.save();
-    baseStyle(ctx);
     const size = 80;
     const x = w / 2 - size / 2;
     const y = h / 2 - size / 2;
     const offset = 25;
 
-    // hinteres Quadrat
+    const back = {
+      x: x + offset,
+      y: y - offset,
+      w: size,
+      h: size
+    };
+    const front = {
+      x: x,
+      y: y,
+      w: size,
+      h: size
+    };
+
+    // Flächen (zuerst)
+    ctx.fillStyle = FILL_COLOR;
     ctx.beginPath();
-    ctx.rect(x + offset, y - offset, size, size);
+    ctx.rect(back.x, back.y, back.w, back.h);
     ctx.fill();
+
+    ctx.beginPath();
+    ctx.rect(front.x, front.y, front.w, front.h);
+    ctx.fill();
+
+    // Kanten (danach)
+    ctx.strokeStyle = STROKE_COLOR;
+    ctx.lineWidth = 2;
+
+    // Back face
+    ctx.beginPath();
+    ctx.moveTo(back.x, back.y);
+    ctx.lineTo(back.x + back.w, back.y);
+    ctx.lineTo(back.x + back.w, back.y + back.h);
+    ctx.lineTo(back.x, back.y + back.h);
+    ctx.closePath();
     ctx.stroke();
 
-    // vorderes Quadrat
+    // Front face
     ctx.beginPath();
-    ctx.rect(x, y, size, size);
-    ctx.fill();
+    ctx.moveTo(front.x, front.y);
+    ctx.lineTo(front.x + front.w, front.y);
+    ctx.lineTo(front.x + front.w, front.y + front.h);
+    ctx.lineTo(front.x, front.y + front.h);
+    ctx.closePath();
     ctx.stroke();
 
-    // Kanten verbinden
+    // Verbindungskanten
     ctx.beginPath();
-    ctx.moveTo(x, y);
-    ctx.lineTo(x + offset, y - offset);
-    ctx.moveTo(x + size, y);
-    ctx.lineTo(x + size + offset, y - offset);
-    ctx.moveTo(x, y + size);
-    ctx.lineTo(x + offset, y + size - offset);
-    ctx.moveTo(x + size, y + size);
-    ctx.lineTo(x + size + offset, y + size - offset);
+    ctx.moveTo(front.x, front.y);
+    ctx.lineTo(back.x, back.y);
+    ctx.moveTo(front.x + front.w, front.y);
+    ctx.lineTo(back.x + back.w, back.y);
+    ctx.moveTo(front.x, front.y + front.h);
+    ctx.lineTo(back.x, back.y + back.h);
+    ctx.moveTo(front.x + front.w, front.y + front.h);
+    ctx.lineTo(back.x + back.w, back.y + back.h);
     ctx.stroke();
 
     ctx.restore();
@@ -736,32 +759,67 @@
 
   function drawCuboid(ctx, w, h) {
     ctx.save();
-    baseStyle(ctx);
     const width = 100;
     const height = 60;
     const x = w / 2 - width / 2;
     const y = h / 2 - height / 2;
     const offset = 25;
 
+    const back = {
+      x: x + offset,
+      y: y - offset,
+      w: width,
+      h: height
+    };
+    const front = {
+      x: x,
+      y: y,
+      w: width,
+      h: height
+    };
+
+    // Flächen
+    ctx.fillStyle = FILL_COLOR;
     ctx.beginPath();
-    ctx.rect(x + offset, y - offset, width, height);
+    ctx.rect(back.x, back.y, back.w, back.h);
     ctx.fill();
-    ctx.stroke();
 
     ctx.beginPath();
-    ctx.rect(x, y, width, height);
+    ctx.rect(front.x, front.y, front.w, front.h);
     ctx.fill();
+
+    // Kanten
+    ctx.strokeStyle = STROKE_COLOR;
+    ctx.lineWidth = 2;
+
+    // Back
+    ctx.beginPath();
+    ctx.moveTo(back.x, back.y);
+    ctx.lineTo(back.x + back.w, back.y);
+    ctx.lineTo(back.x + back.w, back.y + back.h);
+    ctx.lineTo(back.x, back.y + back.h);
+    ctx.closePath();
     ctx.stroke();
 
+    // Front
     ctx.beginPath();
-    ctx.moveTo(x, y);
-    ctx.lineTo(x + offset, y - offset);
-    ctx.moveTo(x + width, y);
-    ctx.lineTo(x + width + offset, y - offset);
-    ctx.moveTo(x, y + height);
-    ctx.lineTo(x + offset, y + height - offset);
-    ctx.moveTo(x + width, y + height);
-    ctx.lineTo(x + width + offset, y + height - offset);
+    ctx.moveTo(front.x, front.y);
+    ctx.lineTo(front.x + front.w, front.y);
+    ctx.lineTo(front.x + front.w, front.y + front.h);
+    ctx.lineTo(front.x, front.y + front.h);
+    ctx.closePath();
+    ctx.stroke();
+
+    // Verbindung
+    ctx.beginPath();
+    ctx.moveTo(front.x, front.y);
+    ctx.lineTo(back.x, back.y);
+    ctx.moveTo(front.x + front.w, front.y);
+    ctx.lineTo(back.x + back.w, back.y);
+    ctx.moveTo(front.x, front.y + front.h);
+    ctx.lineTo(back.x, back.y + back.h);
+    ctx.moveTo(front.x + front.w, front.y + front.h);
+    ctx.lineTo(back.x + back.w, back.y + back.h);
     ctx.stroke();
 
     ctx.restore();
@@ -773,23 +831,24 @@
     const cx = w / 2;
     const cy = h / 2;
 
-    // Kugeloberfläche
+    // Fläche (Füllung)
     const grad = ctx.createRadialGradient(cx - 20, cy - 20, 10, cx, cy, radius);
     grad.addColorStop(0, '#e5f0ff');
     grad.addColorStop(1, '#93c5fd');
     ctx.fillStyle = grad;
-
     ctx.beginPath();
     ctx.arc(cx, cy, radius, 0, Math.PI * 2);
     ctx.fill();
+
+    // Kanten (Umriss & Äquator)
+    ctx.strokeStyle = STROKE_COLOR;
     ctx.lineWidth = 2;
-    ctx.strokeStyle = '#111827';
+    ctx.beginPath();
+    ctx.arc(cx, cy, radius, 0, Math.PI * 2);
     ctx.stroke();
 
-    // Äquator
     ctx.beginPath();
     ctx.ellipse(cx, cy, radius, radius / 3, 0, 0, Math.PI * 2);
-    ctx.strokeStyle = '#1f2937';
     ctx.lineWidth = 1.5;
     ctx.stroke();
 
@@ -804,27 +863,48 @@
     const rx = 50;
     const ry = 18;
 
-    baseStyle(ctx);
+    // Flächen: Mantel + obere & untere Fläche
+    ctx.fillStyle = FILL_COLOR;
 
-    // Mantel
+    // Mantel: Rechteck
+    ctx.beginPath();
+    ctx.moveTo(cx - rx, topY);
+    ctx.lineTo(cx - rx, bottomY);
+    ctx.lineTo(cx + rx, bottomY);
+    ctx.lineTo(cx + rx, topY);
+    ctx.closePath();
+    ctx.fill();
+
+    // obere Ellipse
+    ctx.beginPath();
+    ctx.ellipse(cx, topY, rx, ry, 0, 0, Math.PI * 2);
+    ctx.fill();
+
+    // untere Ellipse (nur sichtbar vorne, aber Fläche trotzdem füllen)
+    ctx.beginPath();
+    ctx.ellipse(cx, bottomY, rx, ry, 0, 0, Math.PI * 2);
+    ctx.fill();
+
+    // Kanten: Konturen oben/unten & Seitenlinien
+    ctx.strokeStyle = STROKE_COLOR;
+    ctx.lineWidth = 2;
+
+    // Seitenlinien
     ctx.beginPath();
     ctx.moveTo(cx - rx, topY);
     ctx.lineTo(cx - rx, bottomY);
     ctx.moveTo(cx + rx, topY);
     ctx.lineTo(cx + rx, bottomY);
-    ctx.strokeStyle = '#111827';
     ctx.stroke();
 
-    // Oberer Kreis
+    // obere Kontur
     ctx.beginPath();
     ctx.ellipse(cx, topY, rx, ry, 0, 0, Math.PI * 2);
-    ctx.fill();
     ctx.stroke();
 
-    // Unterer Kreis (nur vorderer Teil)
+    // untere Kontur (nur vordere Hälfte)
     ctx.beginPath();
     ctx.ellipse(cx, bottomY, rx, ry, 0, 0, Math.PI);
-    ctx.fill();
     ctx.stroke();
 
     ctx.restore();
@@ -838,21 +918,37 @@
     const rx = 50;
     const ry = 18;
 
-    baseStyle(ctx);
+    // Flächen
+    ctx.fillStyle = FILL_COLOR;
 
-    // Mantel
+    // Mantel (Dreieck)
     ctx.beginPath();
     ctx.moveTo(cx, tipY);
     ctx.lineTo(cx - rx, baseY);
     ctx.lineTo(cx + rx, baseY);
     ctx.closePath();
     ctx.fill();
-    ctx.stroke();
 
-    // Grundkreis
+    // Grundfläche (Ellipse)
     ctx.beginPath();
     ctx.ellipse(cx, baseY, rx, ry, 0, 0, Math.PI * 2);
-    ctx.strokeStyle = '#111827';
+    ctx.fill();
+
+    // Kanten
+    ctx.strokeStyle = STROKE_COLOR;
+    ctx.lineWidth = 2;
+
+    // Mantelkanten
+    ctx.beginPath();
+    ctx.moveTo(cx, tipY);
+    ctx.lineTo(cx - rx, baseY);
+    ctx.moveTo(cx, tipY);
+    ctx.lineTo(cx + rx, baseY);
+    ctx.stroke();
+
+    // Grundkreis (nur Vorderkante)
+    ctx.beginPath();
+    ctx.ellipse(cx, baseY, rx, ry, 0, 0, Math.PI);
     ctx.stroke();
 
     ctx.restore();
@@ -860,39 +956,84 @@
 
   function drawTriangularPrism(ctx, w, h) {
     ctx.save();
-    baseStyle(ctx);
     const cx = w / 2;
     const cy = h / 2;
     const width = 100;
     const height = 70;
     const depth = 40;
 
-    // vorderes Dreieck
     const A = { x: cx - width / 2, y: cy + height / 2 };
     const B = { x: cx + width / 2, y: cy + height / 2 };
     const C = { x: cx, y: cy - height / 2 };
 
-    // hinteres Dreieck
     const A2 = { x: A.x + depth, y: A.y - depth };
     const B2 = { x: B.x + depth, y: B.y - depth };
     const C2 = { x: C.x + depth, y: C.y - depth };
 
+    ctx.fillStyle = FILL_COLOR;
+
+    // hinteres Dreieck
     ctx.beginPath();
     ctx.moveTo(A2.x, A2.y);
     ctx.lineTo(B2.x, B2.y);
     ctx.lineTo(C2.x, C2.y);
     ctx.closePath();
     ctx.fill();
-    ctx.stroke();
 
+    // vorderes Dreieck
     ctx.beginPath();
     ctx.moveTo(A.x, A.y);
     ctx.lineTo(B.x, B.y);
     ctx.lineTo(C.x, C.y);
     ctx.closePath();
     ctx.fill();
+
+    // Seitenflächen (grob angedeutet: drei Vierecke)
+    ctx.beginPath();
+    ctx.moveTo(A.x, A.y);
+    ctx.lineTo(A2.x, A2.y);
+    ctx.lineTo(C2.x, C2.y);
+    ctx.lineTo(C.x, C.y);
+    ctx.closePath();
+    ctx.fill();
+
+    ctx.beginPath();
+    ctx.moveTo(B.x, B.y);
+    ctx.lineTo(B2.x, B2.y);
+    ctx.lineTo(C2.x, C2.y);
+    ctx.lineTo(C.x, C.y);
+    ctx.closePath();
+    ctx.fill();
+
+    ctx.beginPath();
+    ctx.moveTo(A.x, A.y);
+    ctx.lineTo(A2.x, A2.y);
+    ctx.lineTo(B2.x, B2.y);
+    ctx.lineTo(B.x, B.y);
+    ctx.closePath();
+    ctx.fill();
+
+    // Kanten
+    ctx.strokeStyle = STROKE_COLOR;
+    ctx.lineWidth = 2;
+
+    // hinteres Dreieck
+    ctx.beginPath();
+    ctx.moveTo(A2.x, A2.y);
+    ctx.lineTo(B2.x, B2.y);
+    ctx.lineTo(C2.x, C2.y);
+    ctx.closePath();
     ctx.stroke();
 
+    // vorderes Dreieck
+    ctx.beginPath();
+    ctx.moveTo(A.x, A.y);
+    ctx.lineTo(B.x, B.y);
+    ctx.lineTo(C.x, C.y);
+    ctx.closePath();
+    ctx.stroke();
+
+    // Kanten verbinden
     ctx.beginPath();
     ctx.moveTo(A.x, A.y);
     ctx.lineTo(A2.x, A2.y);
@@ -907,7 +1048,6 @@
 
   function drawTetrahedron(ctx, w, h) {
     ctx.save();
-    baseStyle(ctx);
     const cx = w / 2;
     const cy = h / 2 + 20;
     const size = 90;
@@ -917,16 +1057,35 @@
     const C = { x: cx + size / 2, y: cy + size / 3 };
     const D = { x: cx + 20, y: cy - size / 6 };
 
-    // Vorderfläche
+    ctx.fillStyle = FILL_COLOR;
+
+    // Vorderfläche ABC
     ctx.beginPath();
     ctx.moveTo(A.x, A.y);
     ctx.lineTo(B.x, B.y);
     ctx.lineTo(C.x, C.y);
     ctx.closePath();
     ctx.fill();
+
+    // weitere angedeutete Fläche A-B-D
+    ctx.beginPath();
+    ctx.moveTo(A.x, A.y);
+    ctx.lineTo(B.x, B.y);
+    ctx.lineTo(D.x, D.y);
+    ctx.closePath();
+    ctx.fill();
+
+    // Kanten
+    ctx.strokeStyle = STROKE_COLOR;
+    ctx.lineWidth = 2;
+
+    ctx.beginPath();
+    ctx.moveTo(A.x, A.y);
+    ctx.lineTo(B.x, B.y);
+    ctx.lineTo(C.x, C.y);
+    ctx.lineTo(A.x, A.y);
     ctx.stroke();
 
-    // weitere Kanten
     ctx.beginPath();
     ctx.moveTo(A.x, A.y);
     ctx.lineTo(D.x, D.y);
@@ -941,7 +1100,6 @@
 
   function drawSquarePyramid(ctx, w, h) {
     ctx.save();
-    baseStyle(ctx);
     const cx = w / 2;
     const cy = h / 2 + 30;
     const size = 90;
@@ -953,6 +1111,9 @@
     const D = { x: cx - half + 20, y: cy - half / 2 };
     const S = { x: cx + 10, y: cy - size / 1.2 };
 
+    ctx.fillStyle = FILL_COLOR;
+
+    // Grundfläche
     ctx.beginPath();
     ctx.moveTo(A.x, A.y);
     ctx.lineTo(B.x, B.y);
@@ -960,8 +1121,29 @@
     ctx.lineTo(D.x, D.y);
     ctx.closePath();
     ctx.fill();
+
+    // eine sichtbare Seitenfläche (z. B. S-A-B)
+    ctx.beginPath();
+    ctx.moveTo(S.x, S.y);
+    ctx.lineTo(A.x, A.y);
+    ctx.lineTo(B.x, B.y);
+    ctx.closePath();
+    ctx.fill();
+
+    // Kanten
+    ctx.strokeStyle = STROKE_COLOR;
+    ctx.lineWidth = 2;
+
+    // Grundquadrat
+    ctx.beginPath();
+    ctx.moveTo(A.x, A.y);
+    ctx.lineTo(B.x, B.y);
+    ctx.lineTo(C.x, C.y);
+    ctx.lineTo(D.x, D.y);
+    ctx.closePath();
     ctx.stroke();
 
+    // Seitenkanten
     ctx.beginPath();
     ctx.moveTo(S.x, S.y);
     ctx.lineTo(A.x, A.y);
@@ -986,7 +1168,6 @@
   (function init() {
     statTotal.textContent = TOTAL_QUESTIONS.toString();
     updateStartControls();
-    // kleine Demo-Zeichnung (Würfel)
     drawSolid('wuerfel');
   })();
 </script>
